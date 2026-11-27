@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none';" />
+  <title>TraceVision — Zero-Trust Client-Side PII Privacy Firewall</title>
+  <link rel="icon" type="image/png" href="assets/tracevision-logo.png" />
+  <meta name="description" content="100% browser-based PII Data Sanitization & Privacy Firewall. Detect, classify, and redact emails, phones, IPs, PAN, Aadhaar (Verhoeff), and Credit Cards (Luhn) with zero backend." />
+
+  <!-- Google Fonts (Inter + JetBrains Mono) & Google Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,500,0,0" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            vault: {
+              bg: '#000000',
+              surface: '#0a0f18',
+              card: '#0e1624',
+              border: 'rgba(143, 170, 213, 0.2)',
+              ivory: '#efeee7',
+              steel: '#8faad5',
+              cobalt: '#42699e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-vault-bg text-[#efeee7] antialiased selection:bg-[#8faad5]/30 selection:text-[#efeee7] overflow-x-hidden">
+
+  <!-- Top Cyber-Laser Scroll Progress Bar -->
+  <div id="scroll-progress-track" class="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-white/5 pointer-events-none">
+    <div id="scroll-progress" class="h-full w-0 bg-gradient-to-r from-[#42699e] via-[#8faad5] to-[#efeee7] shadow-[0_0_12px_#8faad5]"></div>
+  </div>
+
+  <!-- Animated Ambient Background Mesh + Cyber Particle Canvas -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+    <div class="aurora-orb aurora-orb-3"></div>
+    <div class="grid-overlay"></div>
+    <canvas id="cyber-canvas" class="absolute inset-0 w-full h-full opacity-45"></canvas>
+  </div>
+
+  <!-- Floating Glass Navbar -->
+  <header class="sticky top-0 z-50 px-3 sm:px-6 pt-3">
+    <nav class="max-w-7xl mx-auto glass-nav rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#efeee7] via-[#8faad5] to-[#42699e] p-[1px] shadow-lg shadow-[#42699e]/40 group-hover:scale-105 transition-transform overflow-hidden">
+          <div class="w-full h-full rounded-[11px] bg-black flex items-center justify-center p-1 overflow-hidden">
+            <img src="assets/tracevision-logo.png" alt="TraceVision Logo" class="w-full h-full object-contain" />
+          </div>
+        </div>
+        <div>
+          <span class="font-bold tracking-tight text-[#efeee7] text-base sm:text-lg">Trace<span class="text-[#8faad5]">Vision</span></span>
+        </div>
+      </a>
+
+      <div class="hidden lg:flex flex-1 items-center justify-center gap-8 text-sm text-slate-300">
+        <a href="#features" class="hover:text-[#efeee7] transition-colors">Architecture</a>
+        <a href="#firewall" class="hover:text-[#efeee7] transition-colors">Privacy Firewall</a>
+        <a href="#compliance" class="hover:text-[#efeee7] transition-colors">Compliance &amp; Audit</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="#firewall" class="group relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#efeee7] via-[#dce5f5] to-[#8faad5] text-black hover:shadow-[0_0_22px_rgba(143,170,213,0.55)] text-xs sm:text-sm font-bold tracking-tight transition-all duration-200 hover:-translate-y-0.5 active:scale-95">
+          <span class="material-symbols-outlined text-[16px] text-[#1e3a5f] transition-transform duration-200 group-hover:scale-110" aria-hidden="true">security</span>
+          <span>Launch Firewall</span>
+          <span class="material-symbols-outlined text-[15px] text-black/70 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section (Apple / ChatGPT-inspired Minimalist Motion + Parallax Cyber Photo) -->
+    <section class="relative pt-8 pb-6 sm:pt-14 sm:pb-8 px-4 sm:px-6 overflow-hidden">
+      <!-- Parallax Hero Background Image -->
+      <div id="hero-bg-parallax" class="absolute inset-0 -z-10 pointer-events-none">
+        <img src="assets/cyber-hero-bg.jpg" alt="" class="w-full h-full object-cover opacity-35 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-[#030806]/60 via-[#030806]/45 to-[#030806]"></div>
+      </div>
+
+      <div class="max-w-5xl mx-auto text-center reveal-up">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#42699e]/20 border border-[#8faad5]/30 text-xs sm:text-sm text-[#efeee7] mb-6 backdrop-blur-md">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#8faad5]"></span>
+          <span>100% Client-Side • Zero Backend • In-Memory Execution</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-white mb-6">
+          Sanitize sensitive data
+          <span class="block gradient-text-animate">before it leaves your browser.</span>
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-400 leading-relaxed mb-8">
+          TraceVision is a zero-trust privacy firewall that detects, mathematically validates, and redacts
+          <span class="text-slate-200 font-medium">Aadhaar (Verhoeff)</span>,
+          <span class="text-slate-200 font-medium">Credit Cards (Luhn)</span>,
+          <span class="text-slate-200 font-medium">PAN</span>,
+          <span class="text-slate-200 font-medium">Emails</span>,
+          <span class="text-slate-200 font-medium">Phones</span>, and
+          <span class="text-slate-200 font-medium">IPv4/IPv6</span>—instantly in browser RAM.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10">
+          <button id="btn-hero-demo" type="button" class="px-6 py-3 rounded-2xl bg-[#efeee7] text-black hover:bg-[#8faad5] font-bold text-sm sm:text-base shadow-lg shadow-[#42699e]/30 transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Try Live Demo with Noisy Logs
+          </button>
+          <a href="#firewall" class="px-6 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 text-white font-medium text-sm sm:text-base transition-all hover:-translate-y-0.5">
+            Paste Text or Drop CSV
+          </a>
+        </div>
+
+        <!-- Animated Typing / Live Pipeline Strip -->
+        <div class="max-w-3xl mx-auto glass-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-3">
+            <div class="flex -space-x-1">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+            </div>
+            <p class="font-mono text-xs sm:text-sm text-[#efeee7]">
+              <span class="text-[#8faad5]">$</span> <span id="hero-ticker" class="text-[#8faad5]">Verifying Verhoeff checksum on Aadhaar...</span><span class="typing-cursor">|</span>
+            </p>
+          </div>
+          <span class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg shrink-0">
+            RAM-ONLY SANDBOX
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Scroll-Assembled & Mouse-Reactive Cyber-Galaxy Core -->
+    <section id="galaxy-showcase" class="relative py-6 sm:py-10 px-4 sm:px-6 overflow-hidden">
+      <div class="absolute inset-0 -z-10 pointer-events-none">
+        <img src="assets/cyber-galaxy-bg.jpg" alt="" class="w-full h-full object-cover opacity-55" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black via-black/30 to-black"></div>
+      </div>
+
+      <div id="galaxy-stage" class="max-w-5xl mx-auto glass-card hud-card amber-underglow rounded-3xl p-6 sm:p-8 border border-[#8faad5]/25 relative overflow-hidden flex flex-col items-center justify-center text-center cursor-crosshair">
+        <!-- Interactive Galaxy Particle Canvas -->
+        <canvas id="galaxy-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <!-- Floating 3D Holographic Orbiting Interface Widgets (Inspired by Pinterest Showcase) -->
+        <div class="orbit-card orbit-card-1 hidden sm:flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+          <span>LUHN MOD-10</span>
+          <span class="text-xs text-rose-300 font-bold">VERIFIED</span>
+        </div>
+        <div class="orbit-card orbit-card-2 hidden sm:flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+          <span>VERHOEFF AADHAAR</span>
+          <span class="text-xs text-orange-300 font-bold">PASSED</span>
+        </div>
+        <div class="orbit-card orbit-card-3 hidden sm:flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>ZERO-TRUST RAM</span>
+          <span class="text-xs text-emerald-300 font-bold">0 OUTBOUND</span>
+        </div>
+        <div class="orbit-card orbit-card-4 hidden sm:flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#8faad5]"></span>
+          <span>DPDP / PCI-DSS / GDPR</span>
+          <span class="text-xs text-[#8faad5] font-bold">COMPLIANT</span>
+        </div>
+
+        <!-- 3D Orbital Core (Scroll-Assembles & Tilts on Hover) -->
+        <div id="galaxy-core" class="relative z-10 flex flex-col items-center pointer-events-none transition-transform duration-300 ease-out">
+          <div class="relative w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center mb-6">
+            <div class="orbit-ring orbit-ring-1"></div>
+            <div class="orbit-ring orbit-ring-2"></div>
+            <div class="orbit-ring orbit-ring-3"></div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#efeee7] via-[#8faad5] to-[#42699e] p-[1.5px] shadow-[0_0_40px_rgba(143,170,213,0.45)]">
+              <div class="w-full h-full rounded-[14px] bg-black/90 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[34px] text-[#efeee7]" aria-hidden="true">shield_lock</span>
+              </div>
+            </div>
+          </div>
+
+          <span class="text-[11px] font-mono uppercase tracking-[0.25em] text-[#8faad5] mb-2">Interactive Zero-Trust Core</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#efeee7] tracking-tight mb-3">
+            Your data stays inside your orbit.
+          </h2>
+          <p class="max-w-xl text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+            Move your cursor across the galaxy field—every node represents a mathematical boundary enforcing
+            <span class="text-[#efeee7] font-medium">Luhn</span>, <span class="text-[#efeee7] font-medium">Verhoeff</span>, and <span class="text-[#efeee7] font-medium">CSP connect-src 'none'</span> in browser RAM.
+          </p>
+        </div>
+
+        <a href="#firewall" class="relative z-20 px-6 py-2.5 rounded-2xl bg-[#efeee7] text-black hover:bg-[#8faad5] font-bold text-xs sm:text-sm transition-all shadow-lg shadow-[#42699e]/30 active:scale-95">
+          Explore Privacy Firewall ↓
+        </a>
+      </div>
+    </section>
+
+    <!-- Bento Feature Showcase (With Cyber-Galaxy Backdrop) -->
+    <section id="features" class="relative py-8 px-4 sm:px-6 pb-14 overflow-hidden">
+      <div class="absolute inset-0 -z-10 pointer-events-none">
+        <img src="assets/cyber-galaxy-bg.jpg" alt="" class="w-full h-full object-cover opacity-45 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black via-black/45 to-black"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="spotlight-card hud-card tilt-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5" data-delay="0">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-3">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1">Zero False-Positive Math</h3>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Strict <span class="text-slate-200">Luhn</span> validation filters out fake 16-digit decoys, while <span class="text-slate-200">Verhoeff</span> checksums verify genuine Aadhaar numbers.
+          </p>
+        </div>
+
+        <div class="spotlight-card hud-card tilt-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5" data-delay="100">
+          <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-3">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1">3 Instant Redaction Modes</h3>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Switch live between <span class="text-slate-200">Full Mask</span>, <span class="text-slate-200">Partial Mask</span>, and deterministic <span class="text-slate-200">Consistent Pseudonymization</span> (<code class="text-violet-300">USER_01</code>).
+          </p>
+        </div>
+
+        <div class="spotlight-card hud-card tilt-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5" data-delay="200">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-3">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1">Compliance Meter & Click Override</h3>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Live <span class="text-slate-200">DPDP / PCI-DSS / GDPR</span> risk scoring. Click any highlighted badge in the diff to allowlist safe values.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Stage Zero-Trust Pipeline (Soothing Scroll-Glide Boxes) -->
+    <section id="pipeline" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+      <div class="text-center mb-8 scroll-reveal" data-delay="0">
+        <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#00ff9d]">Zero-Trust Execution Flow</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-2">Four stages. Zero milliseconds on a server.</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="spotlight-card hud-card scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="0" data-float-speed="0.03">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono text-[#00ff9d] bg-[#00ff9d]/10 border border-[#00ff9d]/25 px-2.5 py-1 rounded-lg">01 / INGEST</span>
+            <span class="w-2 h-2 rounded-full bg-white/60"></span>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1.5">RAM-Only Stream</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Raw logs or <code class="text-white">.txt/.csv</code> files are read directly in browser memory via <code class="text-[#00ff9d]">FileReader</code>—never uploaded.
+          </p>
+        </div>
+
+        <div class="spotlight-card hud-card scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="120" data-float-speed="-0.025">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono text-white bg-white/10 border border-white/20 px-2.5 py-1 rounded-lg">02 / VALIDATE</span>
+            <span class="w-2 h-2 rounded-full bg-[#00ff9d]"></span>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1.5">Math Checksums</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Every candidate card &amp; Aadhaar passes <span class="text-white">Luhn Mod-10</span> and <span class="text-white">Verhoeff</span> math to eliminate decoys.
+          </p>
+        </div>
+
+        <div class="spotlight-card hud-card scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="240" data-float-speed="0.03">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono text-[#00ff9d] bg-[#00ff9d]/10 border border-[#00ff9d]/25 px-2.5 py-1 rounded-lg">03 / SANITIZE</span>
+            <span class="w-2 h-2 rounded-full bg-white/60"></span>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1.5">3-Mode Firewall</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Switch live between Full Mask, Partial Mask, or deterministic <code class="text-[#00ff9d]">USER_01</code> pseudonymization.
+          </p>
+        </div>
+
+        <div class="spotlight-card hud-card scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="360" data-float-speed="-0.025">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono text-white bg-white/10 border border-white/20 px-2.5 py-1 rounded-lg">04 / AUDIT</span>
+            <span class="w-2 h-2 rounded-full bg-[#00ff9d]"></span>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1.5">Compliance &amp; Export</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Real-time <span class="text-white">DPDP / PCI-DSS / GDPR</span> risk scoring with 1-click sanitized &amp; audit downloads.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Privacy Firewall Workspace (Apple-style Scroll-Expand + Vault Parallax Backdrop) -->
+    <section id="firewall" class="relative py-6 sm:py-10 px-4 sm:px-6 pb-20 overflow-hidden">
+      <!-- Parallax Vault Background Image -->
+      <div id="vault-bg-parallax" class="absolute inset-0 -z-10 pointer-events-none">
+        <img src="assets/cyber-vault-bg.jpg" alt="" class="w-full h-full object-cover opacity-30 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-[#030806] via-[#030806]/55 to-[#030806]"></div>
+      </div>
+
+      <div id="firewall-shell" class="max-w-7xl mx-auto holo-screen-frame hud-card rounded-3xl p-4 sm:p-6 lg:p-8 relative overflow-hidden">
+        <!-- Cyber Scanline Sweep -->
+        <div id="firewall-scanline" class="scanline-sweep" aria-hidden="true"></div>
+
+        <!-- Top Control Bar -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-6 border-b border-white/10">
+          <!-- Mode Switcher (Segmented Pill) -->
+          <div>
+            <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">Redaction Mode</span>
+            <div id="mode-switcher" class="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-slate-950/80 border border-white/10" role="tablist" aria-label="Redaction Mode">
+              <button type="button" data-mode="full" class="mode-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                Full Mask
+              </button>
+              <button type="button" data-mode="partial" class="mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                Partial Mask
+              </button>
+              <button type="button" data-mode="pseudonym" class="mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                Consistent Pseudonymization
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-load-sample" type="button" class="px-4 py-2.5 rounded-xl bg-[#efeee7] text-black hover:bg-[#8faad5] text-xs sm:text-sm font-bold transition-all active:scale-95 flex items-center gap-2 shadow-md shadow-[#42699e]/25">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              Load Noisy Sample Data
+            </button>
+
+            <label for="file-input" class="cursor-pointer px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 text-xs sm:text-sm font-medium transition-all active:scale-95 flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Upload .TXT / .CSV
+            </label>
+            <input id="file-input" type="file" accept=".txt,.csv,text/plain,text/csv" class="hidden" />
+
+            <button id="btn-clear" type="button" class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-slate-400 hover:text-white text-xs sm:text-sm transition-all active:scale-95">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Zero-Trust Security & Diagnostics Bar (CSP, Built-In Tests, Memory Wipe) -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 py-3.5 border-b border-white/10">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-mono" title="Strict CSP connect-src 'none' enforced. Zero outbound network requests.">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>CSP: 0 Outbound Requests</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-run-tests" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#42699e]/25 hover:bg-[#42699e]/45 border border-[#8faad5]/35 text-[#efeee7] text-xs font-medium transition-all active:scale-95 flex items-center gap-1.5" aria-label="Run Automated Security and Unit Tests">
+              <span class="material-symbols-outlined text-[16px] text-[#8faad5]" aria-hidden="true">verified_user</span>
+              <span>Run Security Tests</span>
+            </button>
+
+            <button id="btn-purge-memory" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-medium transition-all active:scale-95 flex items-center gap-1.5" aria-label="Purge Session and Wipe Memory" title="Overwrite and wipe all text, files, and session mappings from RAM">
+              <span class="material-symbols-outlined text-[16px] text-rose-300" aria-hidden="true">delete_sweep</span>
+              <span>Purge Session &amp; Wipe Memory</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compliance Risk Meter + Live Stats Dashboard (Option 2) -->
+        <div id="compliance" class="grid grid-cols-1 lg:grid-cols-12 gap-4 py-5 border-b border-white/10">
+          <!-- Risk Gauge Card -->
+          <div class="lg:col-span-4 rounded-2xl bg-slate-950/70 border border-white/10 p-4 flex items-center gap-4">
+            <div class="relative w-20 h-20 shrink-0">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7" />
+                <circle id="risk-ring" cx="40" cy="40" r="34" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" class="transition-all duration-500 ease-out" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="risk-score" class="text-lg font-bold font-mono text-white">0</span>
+                <span class="text-[9px] font-mono text-slate-400">RISK</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400">Exposure Level:</span>
+                <span id="risk-badge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">SAFE</span>
+              </div>
+              <p id="risk-summary" class="text-xs text-slate-400 leading-relaxed">
+                Paste text or load sample logs to calculate DPDP, PCI-DSS & GDPR exposure.
+              </p>
+            </div>
+          </div>
+
+          <!-- Regulation Tags & Category Counts -->
+          <div class="lg:col-span-8 rounded-2xl bg-slate-950/70 border border-white/10 p-4 flex flex-col justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-400 mr-1">Compliance Scope:</span>
+                <span id="reg-dpdp" class="reg-pill px-2.5 py-1 rounded-lg text-[11px] font-mono border border-white/10 bg-white/[0.03] text-slate-400">
+                  DPDP Act (India): <strong class="text-white">0</strong>
+                </span>
+                <span id="reg-pcidss" class="reg-pill px-2.5 py-1 rounded-lg text-[11px] font-mono border border-white/10 bg-white/[0.03] text-slate-400">
+                  PCI-DSS: <strong class="text-white">0</strong>
+                </span>
+                <span id="reg-gdpr" class="reg-pill px-2.5 py-1 rounded-lg text-[11px] font-mono border border-white/10 bg-white/[0.03] text-slate-400">
+                  GDPR: <strong class="text-white">0</strong>
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div id="scan-latency-pill" class="text-[11px] font-mono text-[#efeee7] bg-[#42699e]/25 border border-[#8faad5]/35 px-2.5 py-1 rounded-lg" title="Single-pass pre-compiled regex + checksum scan latency">
+                  Scan Latency: <strong id="scan-latency" class="text-[#8faad5]">0.00 ms</strong>
+                </div>
+                <div id="false-positive-pill" class="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
+                  Decoys Filtered: <strong id="decoys-filtered-count">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Category Counters (ARIA Live Region) -->
+            <div id="category-counters" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2" aria-live="polite" aria-label="Detected PII counts by category">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Drag & Drop + Raw Text Input Area -->
+        <div class="mt-5">
+          <div id="drop-zone" tabindex="0" role="region" aria-label="Raw text input and .txt or .csv file dropzone" class="relative rounded-2xl border border-dashed border-[#8faad5]/30 bg-black/60 hover:border-[#8faad5]/60 transition-colors p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <label for="raw-input" class="text-xs font-semibold text-[#efeee7]">Raw Input Stream</label>
+                <span id="file-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#42699e]/30 text-[#efeee7] border border-[#8faad5]/40"></span>
+              </div>
+              <span class="text-[11px] text-slate-400">Drag &amp; drop a <code class="text-[#efeee7]">.txt</code> or <code class="text-[#efeee7]">.csv</code> file here, or type directly</span>
+            </div>
+            <textarea
+              id="raw-input"
+              rows="5"
+              aria-label="Raw sensitive text input"
+              placeholder="Paste enterprise logs, support tickets, CSV rows, or click 'Load Noisy Sample Data' above..."
+              class="w-full bg-transparent text-[#efeee7] placeholder-slate-500 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Smart Firewall Rules Bar (Custom Term Redactor + AI-Safe Secrets Guard) -->
+        <div class="mt-5 rounded-2xl bg-slate-950/65 border border-[#8faad5]/25 p-4 sm:p-5 grid grid-cols-1 xl:grid-cols-12 gap-4 items-center shadow-inner shadow-black/50">
+          <div class="xl:col-span-6 flex flex-wrap sm:flex-nowrap items-center gap-3">
+            <label for="custom-term-input" class="text-xs font-mono text-[#8faad5] flex items-center gap-1.5 shrink-0">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add_moderator</span>
+              <span>Custom Rule:</span>
+            </label>
+            <input
+              id="custom-term-input"
+              type="text"
+              placeholder="Secret codename or ID (e.g. Project Phoenix)..."
+              class="flex-1 min-w-[200px] bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs font-mono text-[#efeee7] placeholder-slate-500 focus:outline-none focus:border-[#8faad5] focus:shadow-[0_0_14px_rgba(143,170,213,0.2)] transition-all"
+            />
+            <button id="btn-add-custom-term" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#42699e]/45 to-[#8faad5]/30 hover:from-[#42699e]/70 hover:to-[#8faad5]/50 border border-[#8faad5]/45 text-xs font-semibold text-[#efeee7] transition-all active:scale-95 shrink-0 shadow-sm shadow-[#42699e]/20">
+              + Add Rule
+            </button>
+          </div>
+
+          <div class="xl:col-span-6 flex flex-wrap items-center xl:justify-end gap-3">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-[#8faad5]/20 hover:border-[#8faad5]/45 transition-all text-xs text-[#efeee7]" title="Hide all 3+ digit numbers while typing and label whether they pass Aadhaar/Card verification">
+              <input id="toggle-mask-numbers" type="checkbox" checked class="accent-[#8faad5] w-4 h-4 rounded cursor-pointer" />
+              <span class="font-mono">Mask All Numbers <span class="text-[#8faad5]">(&amp; Verify)</span></span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-[#8faad5]/20 hover:border-[#8faad5]/45 transition-all text-xs text-[#efeee7]">
+              <input id="toggle-secrets-guard" type="checkbox" checked class="accent-[#8faad5] w-4 h-4 rounded cursor-pointer" />
+              <span class="font-mono">AI-Safe Secrets Guard <span class="text-[#8faad5]">(AWS / JWT / Keys)</span></span>
+            </label>
+          </div>
+        </div>
+        <div id="custom-terms-tray" class="hidden mt-2 flex flex-wrap items-center gap-1.5 px-1"></div>
+
+        <!-- Allowlist Tray (Click-to-Override) -->
+        <div id="allowlist-tray" class="hidden mt-4 rounded-xl bg-amber-500/5 border border-amber-500/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-amber-300">Allowlisted (Unmasked):</span>
+            <div id="allowlist-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <button id="btn-reset-allowlist" type="button" class="text-xs text-amber-300 hover:text-amber-200 underline">
+            Re-mask All
+          </button>
+        </div>
+
+        <!-- Side-by-Side Live Diff View -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Left Panel: Original with Interactive Highlights -->
+          <div class="rounded-2xl diff-panel-box hud-card flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                <h2 class="text-xs sm:text-sm font-semibold text-white">Original Text (Detected PII)</h2>
+              </div>
+              <span class="text-[11px] text-slate-400">Click any badge to allowlist / toggle</span>
+            </div>
+            <div id="diff-original" tabindex="0" aria-label="Original text with detected PII badges" class="p-4 font-mono text-xs sm:text-sm leading-relaxed text-[#efeee7] whitespace-pre-wrap break-words min-h-[260px] max-h-[460px] overflow-y-auto">
+              <span class="text-slate-600 italic">Detected entities will appear highlighted here with category badges...</span>
+            </div>
+          </div>
+
+          <!-- Right Panel: Real-Time Sanitized Output -->
+          <div class="rounded-2xl diff-panel-box hud-card flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h2 class="text-xs sm:text-sm font-semibold text-white">Sanitized Output</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-copy-gemini" type="button" class="px-2.5 py-1 rounded-lg bg-[#42699e]/25 hover:bg-[#42699e]/45 border border-[#8faad5]/35 text-xs text-[#efeee7] transition-all active:scale-95 flex items-center gap-1" title="Copies only already-redacted text with a safe prompt prefix for Google Gemini">
+                  <span class="material-symbols-outlined text-[15px] text-[#8faad5]" aria-hidden="true">auto_awesome</span>
+                  <span>Copy Safe Prompt for Gemini</span>
+                </button>
+                <button id="btn-copy-sanitized" type="button" class="px-3 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs text-slate-200 transition-all active:scale-95 flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px] text-[#8faad5]" aria-hidden="true">content_copy</span>
+                  <span id="copy-label">Copy Safe Text</span>
+                </button>
+              </div>
+            </div>
+            <div id="diff-sanitized" tabindex="0" aria-label="Sanitized output preview" aria-live="polite" class="p-4 font-mono text-xs sm:text-sm leading-relaxed text-emerald-100/90 whitespace-pre-wrap break-words min-h-[260px] max-h-[460px] overflow-y-auto">
+              <span class="text-slate-600 italic">Sanitized output will stream here in real time...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Bar -->
+        <div class="mt-5 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-400">
+            Total PII Redacted: <strong id="total-redacted" class="text-white font-mono">0</strong>
+            <span class="mx-2 text-slate-600">|</span>
+            Mode: <strong id="active-mode-label" class="text-cyan-300 font-mono">Full Mask</strong>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-download-sanitized" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 active:scale-95 flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span id="download-sanitized-label">Download Sanitized (.txt)</span>
+            </button>
+
+            <button id="btn-download-reid" type="button" class="hidden px-4 py-2.5 rounded-xl bg-[#42699e]/35 hover:bg-[#42699e]/55 border border-[#8faad5]/45 text-[#efeee7] text-xs sm:text-sm font-medium transition-all active:scale-95 flex items-center gap-1.5" title="Download ephemeral Re-Identification Map to reverse USER_01 tokens offline">
+              <span class="material-symbols-outlined text-[16px] text-[#8faad5]" aria-hidden="true">vpn_key</span>
+              <span>Download Re-ID Key (.json)</span>
+            </button>
+
+            <button id="btn-download-audit-json" type="button" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 text-xs sm:text-sm font-medium transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+              Export Audit (.json)
+            </button>
+
+            <button id="btn-download-audit-txt" type="button" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 text-xs sm:text-sm font-medium transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+              Export Audit (.txt)
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6-Box Detection Coverage Matrix (Soothing Scroll-Reveal Grid + Galaxy Backdrop) -->
+    <section id="coverage" class="relative py-12 px-4 sm:px-6 pb-20 overflow-hidden">
+      <div id="coverage-bg-parallax" class="absolute inset-0 -z-10 pointer-events-none">
+        <img src="assets/cyber-galaxy-bg.jpg" alt="" class="w-full h-full object-cover opacity-35 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black via-black/55 to-black"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-8 scroll-reveal" data-delay="0">
+        <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#8faad5]">Detection Coverage</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#efeee7] mt-2">Six regulated PII classes, verified in real time.</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="spotlight-card hud-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="0" data-float-speed="0.02">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-rose-300">CREDIT CARD</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#42699e]/30 text-[#efeee7]">PCI-DSS</span>
+          </div>
+          <p class="text-xs text-slate-300">13–19 digit cards validated with strict <span class="text-[#efeee7]">Luhn Mod-10</span> checksum so random numeric IDs are ignored.</p>
+        </div>
+
+        <div class="spotlight-card hud-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="90" data-float-speed="-0.02">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-orange-300">INDIAN AADHAAR</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#42699e]/30 text-[#efeee7]">DPDP ACT</span>
+          </div>
+          <p class="text-xs text-slate-300">12-digit IDs rejecting leading <code class="text-[#efeee7]">0</code>/<code class="text-[#efeee7]">1</code> and verified with the <span class="text-[#efeee7]">Verhoeff</span> algorithm.</p>
+        </div>
+
+        <div class="spotlight-card hud-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="180" data-float-speed="0.02">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-yellow-300">INDIAN PAN</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#42699e]/30 text-[#efeee7]">DPDP ACT</span>
+          </div>
+          <p class="text-xs text-slate-300">Strict 10-character format (<code class="text-[#efeee7]">[A-Z]{5}[0-9]{4}[A-Z]</code>) with partial context masking (<code class="text-[#8faad5]">ABCDE****F</code>).</p>
+        </div>
+
+        <div class="spotlight-card hud-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="270" data-float-speed="-0.02">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-[#8faad5]">EMAIL ADDRESS</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#42699e]/30 text-[#efeee7]">GDPR</span>
+          </div>
+          <p class="text-xs text-slate-300">Standard RFC patterns with deterministic session mapping (<code class="text-[#8faad5]">USER_01</code>) across logs &amp; CSVs.</p>
+        </div>
+
+        <div class="spotlight-card hud-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="360" data-float-speed="0.02">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-purple-300">PHONE NUMBER</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#42699e]/30 text-[#efeee7]">DPDP ACT</span>
+          </div>
+          <p class="text-xs text-slate-300">Indian mobile (<code class="text-[#efeee7]">+91</code>, 6–9 prefix) and international numbers with overlap protection.</p>
+        </div>
+
+        <div class="spotlight-card hud-card card-cyber-bg scroll-reveal glass-card rounded-2xl p-5 scroll-float" data-delay="450" data-float-speed="-0.02">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-emerald-300">IPV4 &amp; IPV6</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#42699e]/30 text-[#efeee7]">GDPR</span>
+          </div>
+          <p class="text-xs text-slate-300">Strict octet &amp; compressed <code class="text-[#efeee7]">::</code> IPv6 validation, plus 1-click allowlisting for safe localhost IPs.</p>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Built-In Automated Security & Unit Test Runner Modal -->
+  <div id="test-modal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="test-modal-title">
+    <div class="glass-card hud-card rounded-3xl max-w-2xl w-full p-5 sm:p-6 border border-[#8faad5]/35 shadow-2xl relative">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[#8faad5]" aria-hidden="true">fact_check</span>
+          <div>
+            <h2 id="test-modal-title" class="text-base sm:text-lg font-bold text-[#efeee7]">Automated Security &amp; Unit Test Suite</h2>
+            <p class="text-xs text-slate-400">Live in-browser verification of Luhn, Verhoeff, Determinism &amp; XSS Defense</p>
+          </div>
+        </div>
+        <button id="btn-close-tests" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-xs text-[#efeee7] border border-white/15" aria-label="Close test modal">
+          Esc / Close
+        </button>
+      </div>
+
+      <div id="test-results-summary" class="my-4 flex items-center justify-between text-xs font-mono px-3 py-2 rounded-xl bg-black/50 border border-white/10" aria-live="polite"></div>
+
+      <div id="test-results-list" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+      <div class="mt-5 pt-4 border-t border-white/10 flex justify-end gap-2">
+        <button id="btn-rerun-tests" type="button" class="px-4 py-2 rounded-xl bg-[#efeee7] text-black hover:bg-[#8faad5] text-xs font-bold transition-all">
+          Re-Run All Tests
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 glass-nav px-4 py-3 rounded-xl text-xs sm:text-sm text-[#efeee7] shadow-2xl flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[#8faad5]"></span>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-6 px-4 text-center text-xs text-slate-500">
+    <p>TraceVision • 100% Client-Side Privacy Firewall • Zero Servers, Zero Telemetry, Zero Persistence</p>
+  </footer>
+
+  <!-- Persistent Living Fiber-Optic Sentinel Drone (Moves throughout the entire page) -->
+  <aside id="living-sentinel-drone" aria-label="Persistent Zero-Trust Sentinel Monitor" title="Click to jump to Privacy Firewall">
+    <canvas id="sentinel-fiber-canvas" width="44" height="44" aria-hidden="true"></canvas>
+    <div class="flex flex-col text-left">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span class="text-[11px] font-mono font-bold text-[#efeee7] tracking-wider">SENTINEL_AI</span>
+        <span id="drone-scroll-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-[#8faad5]">0%</span>
+      </div>
+      <div class="text-[10px] font-mono text-slate-400 flex items-center gap-2">
+        <span class="text-emerald-400">0 OUTBOUND</span>
+        <span>•</span>
+        <span id="drone-scrub-count" class="text-amber-300">0 PII SCRUBBED</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modular ES6 Entry Point -->
+  <script type="module" src="js/ui.js"></script>
+</body>
+</html>
